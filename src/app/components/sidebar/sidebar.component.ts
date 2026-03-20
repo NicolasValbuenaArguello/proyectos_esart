@@ -1,8 +1,9 @@
+import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-import { CommonModule } from '@angular/common';
 import { LayoutService } from '../../services/layout.service';
 import { PermisoService } from '../../services/permiso.service';
+import { AuthService } from '../../services/auth.service';
 
 interface SubMenu {
   label: string;
@@ -12,6 +13,7 @@ interface SubMenu {
 interface MenuItem {
   label: string;
   icon: string;
+  accent: string;
   expanded?: boolean;
   children?: SubMenu[];
 }
@@ -24,136 +26,154 @@ interface MenuItem {
   styleUrls: ['./sidebar.component.css']
 })
 export class SidebarComponent implements OnInit {
-
   menu: MenuItem[] = [];
-rolUsuario:string = "";
+  rolUsuario = '';
   paginasPermitidas: string[] = [];
 
   constructor(
     public layout: LayoutService,
     private router: Router,
-    private permisoService: PermisoService
+    private permisoService: PermisoService,
+    public authService: AuthService
   ) {}
 
   ngOnInit(): void {
+    const paginas = this.authService.getPaginas();
+    this.rolUsuario = this.authService.getRol();
 
-    const data = localStorage.getItem('paginas');
-    this.rolUsuario = localStorage.getItem("rol") || "";
-
-    if (data) {
-
-      const paginas = JSON.parse(data);
-
+    if (paginas.length > 0) {
       this.paginasPermitidas = paginas
-        .filter((p:any)=>p.ver)
-        .map((p:any)=>p.ruta);
-      this.permisoService.cargar();
-      this.construirMenu();
+        .filter((pagina) => pagina.ver)
+        .map((pagina) => pagina.ruta);
 
+      this.permisoService.cargar();
     }
 
+    this.construirMenu();
+    this.expandirMenuActivo();
   }
 
-  construirMenu(){
-
+  construirMenu() {
     this.menu = [
-
       {
-        label:'Inicio',
-        icon:'🏠',
-        children:[
-          {label:'Dashboard', route:'/dashboard'}
+        label: 'Inicio',
+        icon: 'home',
+        accent: 'sky',
+        children: [
+          { label: 'Dashboard', route: '/dashboard' }
         ]
       },
-
       {
-        label:'Usuarios',
-        icon:'👤',
-        children:[
-          {label:'Crear Usuario', route:'/usuarios/nuevos'},
-          {label:'Listado Usuarios', route:'/usuarios/listado'}
+        label: 'Usuarios',
+        icon: 'users',
+        accent: 'ice',
+        children: [
+          { label: 'Crear Usuario', route: '/usuarios/nuevos' },
+          { label: 'Listado Usuarios', route: '/usuarios/listado' }
         ]
       },
-
       {
-        label:'Unidades',
-        icon:'🪖',
-        children:[
-          {label:'Divisiones', route:'/unidades/divisiones'},
-          {label:'Brigadas', route:'/unidades/brigadas'},
-          {label:'Batallones', route:'/unidades/batallones'}
+        label: 'Personal',
+        icon: 'users',
+        accent: 'glow',
+        children: [
+          { label: 'Cargue de personal', route: '/personal/cargue' }
         ]
       },
-
       {
-        label:'Órdenes',
-        icon:'⚔️',
-        children:[
-          {label:'Crear Orden', route:'/ordenes/crear'},
-          {label:'Listado Órdenes', route:'/ordenes/listado'}
+        label: 'Unidades',
+        icon: 'shield',
+        accent: 'steel',
+        children: [
+          { label: 'Divisiones', route: '/unidades/divisiones' },
+          { label: 'Brigadas', route: '/unidades/brigadas' },
+          { label: 'Batallones', route: '/unidades/batallones' }
         ]
       },
-
       {
-        label:'Calendario',
-        icon:'📅',
-        children:[
-          {label:'Calendario Operacional', route:'/calendario'}
+        label: 'Ordenes',
+        icon: 'target',
+        accent: 'glow',
+        children: [
+          { label: 'Crear Orden', route: '/ordenes/crear' },
+          { label: 'Listado Ordenes', route: '/ordenes/listado' }
         ]
       },
-
       {
-        label:'Reportes',
-        icon:'📊',
-        children:[
-          {label:'Reportes Generales', route:'/reportes'}
+        label: 'Calendario',
+        icon: 'calendar',
+        accent: 'sky',
+        children: [
+          { label: 'Calendario Operacional', route: '/calendario' }
         ]
       },
-
       {
-        label:'Configuración',
-        icon:'⚙️',
-        children:[
-          {label:'Configuración Sistema', route:'/configuracion'}
+        label: 'Reportes',
+        icon: 'chart',
+        accent: 'ice',
+        children: [
+          { label: 'Reportes Generales', route: '/reportes' }
+        ]
+      },
+      {
+        label: 'Configuracion',
+        icon: 'gear',
+        accent: 'steel',
+        children: [
+          { label: 'Configuracion Sistema', route: '/configuracion' }
         ]
       }
-
     ];
-
   }
 
-  toggle(item:MenuItem){
+  toggle(item: MenuItem) {
     item.expanded = !item.expanded;
   }
 
-  toggleSidebar(){
+  toggleSidebar() {
     this.layout.toggleSidebar();
   }
 
-hasAccess(route:string){
-  return this.permisoService.tienePermiso(route);
-}
+  hasAccess(route: string) {
+    return this.permisoService.tienePermiso(route);
+  }
 
-  logout(){
-
-    localStorage.clear();
+  logout() {
+    this.authService.logout();
     this.router.navigate(['']);
-
   }
 
-  
-tieneAccesoMenu(children:any[] | undefined):boolean{
+  tieneAccesoMenu(children: SubMenu[] | undefined): boolean {
+    if (!children) {
+      return false;
+    }
 
-  if(!children){
-    return false;
+    if (this.rolUsuario === 'SUPER') {
+      return true;
+    }
+
+    return children.some((child) => this.permisoService.tienePermiso(child.route));
   }
 
-  // si es SUPER ve todo
-  if(this.rolUsuario === "SUPER"){
-    return true;
+  getVisibleChildren(children: SubMenu[] | undefined): SubMenu[] {
+    if (!children) {
+      return [];
+    }
+
+    if (this.rolUsuario === 'SUPER') {
+      return children;
+    }
+
+    return children.filter((child) => this.permisoService.tienePermiso(child.route));
   }
 
-  return children.every(c => this.permisoService.tienePermiso(c.route));
+  isRouteActive(route: string): boolean {
+    return this.router.url === route || this.router.url.startsWith(`${route}/`);
+  }
 
-}
+  private expandirMenuActivo() {
+    for (const item of this.menu) {
+      item.expanded = this.getVisibleChildren(item.children).some((child) => this.isRouteActive(child.route));
+    }
+  }
 }

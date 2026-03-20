@@ -1,61 +1,72 @@
-<div class="sidebar" [class.collapsed]="layout.collapsed">
+<aside class="sidebar" [class.collapsed]="layout.collapsed">
+  <div class="sidebar-top">
+    <button class="toggle-btn" type="button" (click)="toggleSidebar()" [attr.aria-label]="layout.collapsed ? 'Expandir menu lateral' : 'Colapsar menu lateral'">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
 
-  <div class="toggle-btn" (click)="toggleSidebar()">
-    ☰
+    <div class="brand-block" *ngIf="!layout.collapsed">
+      <div class="brand-eyebrow">Navegacion</div>
+      <div class="brand-title">ESART</div>
+      <div class="brand-role">{{ rolUsuario || 'Usuario autenticado' }}</div>
+    </div>
   </div>
 
-  <ul class="menu">
+  <nav class="sidebar-nav" aria-label="Menu principal">
+    <ul class="menu">
+      <ng-container *ngFor="let item of menu">
+        <li class="menu-group" *ngIf="tieneAccesoMenu(item.children)">
+          <button
+            class="menu-item"
+            type="button"
+            (click)="toggle(item)"
+            [class.expanded]="item.expanded"
+            [attr.data-accent]="item.accent">
+            <span class="icon-shell" [attr.data-icon]="item.icon">
+              <span class="icon icon-home" *ngIf="item.icon === 'home'"></span>
+              <span class="icon icon-users" *ngIf="item.icon === 'users'"></span>
+              <span class="icon icon-shield" *ngIf="item.icon === 'shield'"></span>
+              <span class="icon icon-target" *ngIf="item.icon === 'target'"></span>
+              <span class="icon icon-calendar" *ngIf="item.icon === 'calendar'"></span>
+              <span class="icon icon-chart" *ngIf="item.icon === 'chart'"></span>
+              <span class="icon icon-gear" *ngIf="item.icon === 'gear'"></span>
+            </span>
 
-<ng-container *ngFor="let item of menu">
+            <span class="menu-copy" *ngIf="!layout.collapsed">
+              <span class="label">{{ item.label }}</span>
+              <span class="menu-meta">{{ getVisibleChildren(item.children).length }} modulo{{ getVisibleChildren(item.children).length === 1 ? '' : 's' }}</span>
+            </span>
 
-<li *ngIf="tieneAccesoMenu(item.children)">
+            <span class="arrow" *ngIf="!layout.collapsed" [class.open]="item.expanded"></span>
+          </button>
 
-  <div class="menu-item" (click)="toggle(item)">
+          <ul class="submenu" *ngIf="item.expanded && !layout.collapsed">
+            <li *ngFor="let child of getVisibleChildren(item.children)">
+              <a
+                [routerLink]="child.route"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }"
+                [class.active-route]="isRouteActive(child.route)">
+                <span class="submenu-dot"></span>
+                <span>{{ child.label }}</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+      </ng-container>
+    </ul>
+  </nav>
 
-    <span class="icon">
-      {{item.icon}}
-    </span>
+  <div class="sidebar-footer">
+    <div class="footer-card" *ngIf="!layout.collapsed">
+      <span class="footer-label">Sesion activa</span>
+      <strong>{{ authService.getUsuario() || 'Usuario institucional' }}</strong>
+    </div>
 
-    <span class="label" *ngIf="!layout.collapsed">
-      {{item.label}}
-    </span>
-
-    <span class="arrow"
-          *ngIf="!layout.collapsed"
-          [class.open]="item.expanded">
-
-      ▶
-
-    </span>
-
-  </div>
-
-  <ul class="submenu" *ngIf="item.expanded">
-
-<li *ngFor="let child of item.children">
-
-  <a 
-  *ngIf="hasAccess(child.route)"
-  [routerLink]="child.route">
-
-  {{child.label}}
-
-  </a>
-
-</li>
-
-  </ul>
-
-</li>
-
-</ng-container>
-
-  </ul>
-
-  <div class="logout-container">
-    <button class="btn-logout" (click)="logout()">
-      Cerrar sesión
+    <button class="btn-logout" type="button" (click)="logout()">
+      <span class="logout-icon"></span>
+      <span *ngIf="!layout.collapsed">Cerrar sesion</span>
     </button>
   </div>
-
-</div>
+</aside>

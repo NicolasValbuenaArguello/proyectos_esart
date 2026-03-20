@@ -1,140 +1,228 @@
-import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-
-import { UsuariosService } from '../../../services/usuarios.service';
+import { Component, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { CrearUsuarioComponent } from '../crear-usuario/crear-usuario.component';
 import { PermisoService } from '../../../services/permiso.service';
+import { UsuariosService } from '../../../services/usuarios.service';
 
 @Component({
   selector: 'app-usuarios',
   standalone: true,
-  imports: [CommonModule, CrearUsuarioComponent],
+  imports: [CommonModule, FormsModule, CrearUsuarioComponent],
   templateUrl: './usuarios.component.html',
   styleUrls: ['./usuarios.component.css']
 })
 export class UsuariosComponent implements OnInit {
+  usuarios: any[] = [];
+  usuarioSeleccionado: any = null;
+  usuarioEditar: any = null;
+  fotoModal: string | null = null;
+  zoom = 1;
+  servidorArchivos = 'http://localhost:9000/files';
 
-  usuarios:any[]=[];
+  terminoBusqueda = '';
+  filtroRol = 'todos';
+  filtroDivision = 'todas';
+  paginaActual = 1;
+  readonly usuariosPorPagina = 6;
 
-  usuarioSeleccionado:any=null;
-  usuarioEditar:any=null;
+  constructor(
+    private usuariosService: UsuariosService,
+    public permisoService: PermisoService
+  ) {}
 
-  servidorArchivos="http://localhost:9000/files";
-
-  constructor(private usuariosService:UsuariosService, public  permisoService: PermisoService){}
-
-  ngOnInit(){
+  ngOnInit() {
     this.cargarUsuarios();
   }
 
-  cargarUsuarios(){
-
-    this.usuariosService.obtenerUsuarios()
-    .subscribe((res:any)=>{
-      this.usuarios=res;
+  cargarUsuarios() {
+    this.usuariosService.obtenerUsuarios().subscribe((response: any) => {
+      this.usuarios = response;
+      this.paginaActual = 1;
     });
-
   }
 
-  obtenerFoto(ruta:string){
-
-    if(!ruta){
-      return "assets/user.png";
+  obtenerFoto(ruta: string) {
+    if (!ruta) {
+      return 'assets/user.png';
     }
 
-    ruta=ruta.replace("uploads/","");
-
-    return `${this.servidorArchivos}/${ruta}`;
+    return `${this.servidorArchivos}/${ruta.replace('uploads/', '')}`;
   }
 
-  /* =========================
-     PERMISOS
-  ========================= */
-
-  abrirPermisos(usuario:any){
-    this.usuarioSeleccionado=usuario;
+  abrirPermisos(usuario: any) {
+    this.usuarioSeleccionado = usuario;
   }
 
-  cerrarPermisos(){
-    this.usuarioSeleccionado=null;
+  cerrarPermisos() {
+    this.usuarioSeleccionado = null;
   }
 
-  /* =========================
-     EDITAR
-  ========================= */
-
-  abrirEditar(usuario:any){
-    this.usuarioEditar={...usuario};
+  abrirEditar(usuario: any) {
+    this.usuarioEditar = { ...usuario };
   }
 
-  cerrarEditar(){
-    this.usuarioEditar=null;
+  cerrarEditar() {
+    this.usuarioEditar = null;
   }
 
-  usuarioActualizado(){
+  usuarioActualizado() {
     this.cerrarEditar();
     this.cargarUsuarios();
   }
-fotoModal:any=null;
-zoom:number=1;
 
-verFoto(ruta:string){
+  verFoto(ruta: string) {
+    this.fotoModal = this.obtenerFoto(ruta);
+    this.zoom = 1;
+    document.addEventListener('keydown', this.cerrarConEsc);
+  }
 
-this.fotoModal=this.obtenerFoto(ruta);
-this.zoom=1;
+  cerrarFoto() {
+    this.fotoModal = null;
+    this.zoom = 1;
+    document.removeEventListener('keydown', this.cerrarConEsc);
+  }
 
-document.addEventListener("keydown",this.cerrarConEsc);
+  cerrarConEsc = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      this.cerrarFoto();
+    }
+  };
 
-}
-cerrarFoto(){
+  zoomFoto(event: WheelEvent) {
+    event.preventDefault();
+    this.zoom += event.deltaY < 0 ? 0.1 : -0.1;
+    this.zoom = Math.min(4, Math.max(1, this.zoom));
+  }
 
-this.fotoModal=null;
-this.zoom=1;
+  eliminarUsuario(usuario: any) {
+    if (!confirm('¿Seguro que desea eliminar este usuario?')) {
+      return;
+    }
 
-document.removeEventListener("keydown",this.cerrarConEsc);
+    this.usuariosService.eliminarUsuario(usuario.id).subscribe(() => {
+      alert('Usuario eliminado');
+      this.cargarUsuarios();
+    });
+  }
 
-}
-cerrarConEsc=(event:any)=>{
+  getTotalUsuarios(): number {
+    return this.usuarios.length;
+  }
 
-if(event.key==="Escape"){
-this.cerrarFoto();
-}
+  getTotalUsuariosFiltrados(): number {
+    return this.getUsuariosFiltrados().length;
+  }
 
-}
-zoomFoto(event:any){
+  getUsuariosActivosConPermisos(): number {
+    return this.usuarios.filter((usuario) => Array.isArray(usuario.permisos) && usuario.permisos.length > 0).length;
+  }
 
-event.preventDefault()
+  getUsuariosSinPermisos(): number {
+    return this.usuarios.filter((usuario) => !Array.isArray(usuario.permisos) || usuario.permisos.length === 0).length;
+  }
 
-if(event.deltaY < 0){
+  getCantidadFiltrosActivos(): number {
+    let total = 0;
 
-this.zoom+=0.1
+    if (this.terminoBusqueda.trim()) {
+      total++;
+    }
 
-}else{
+    if (this.filtroRol !== 'todos') {
+      total++;
+    }
 
-this.zoom-=0.1
+    if (this.filtroDivision !== 'todas') {
+      total++;
+    }
 
-}
+    return total;
+  }
 
-if(this.zoom < 1) this.zoom=1
-if(this.zoom > 4) this.zoom=4
+  getCantidadPermisos(usuario: any): number {
+    return Array.isArray(usuario?.permisos) ? usuario.permisos.length : 0;
+  }
 
-}
-eliminarUsuario(usuario:any){
+  getIniciales(nombre: string): string {
+    return String(nombre || '')
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((segmento) => segmento.charAt(0).toUpperCase())
+      .join('') || 'US';
+  }
 
-if(!confirm("¿Seguro que desea eliminar este usuario?")){
-return;
-}
+  getRolesDisponibles(): string[] {
+    return [...new Set(this.usuarios.map((usuario) => usuario.rol).filter(Boolean))].sort();
+  }
 
-this.usuariosService.eliminarUsuario(usuario.id)
-.subscribe(()=>{
+  getDivisionesDisponibles(): string[] {
+    return [...new Set(this.usuarios.map((usuario) => usuario.division).filter(Boolean))].sort();
+  }
 
-alert("Usuario eliminado")
+  getUsuariosFiltrados(): any[] {
+    const termino = this.terminoBusqueda.trim().toLowerCase();
 
-this.cargarUsuarios()
+    return this.usuarios.filter((usuario) => {
+      const coincideBusqueda = !termino || [
+        usuario.nombre,
+        usuario.usuario,
+        usuario.correo,
+        usuario.rol,
+        usuario.grado,
+        usuario.division
+      ].some((valor) => String(valor || '').toLowerCase().includes(termino));
 
-})
+      const coincideRol = this.filtroRol === 'todos' || usuario.rol === this.filtroRol;
+      const coincideDivision = this.filtroDivision === 'todas' || usuario.division === this.filtroDivision;
 
-}
+      return coincideBusqueda && coincideRol && coincideDivision;
+    });
+  }
 
+  getTotalPaginas(): number {
+    return Math.max(1, Math.ceil(this.getUsuariosFiltrados().length / this.usuariosPorPagina));
+  }
 
+  getUsuariosPaginados(): any[] {
+    const inicio = (this.paginaActual - 1) * this.usuariosPorPagina;
+    return this.getUsuariosFiltrados().slice(inicio, inicio + this.usuariosPorPagina);
+  }
+
+  getPaginasVisibles(): number[] {
+    return Array.from({ length: this.getTotalPaginas() }, (_, indice) => indice + 1);
+  }
+
+  getRangoActual(): string {
+    const total = this.getTotalUsuariosFiltrados();
+
+    if (!total) {
+      return '0-0';
+    }
+
+    const inicio = (this.paginaActual - 1) * this.usuariosPorPagina + 1;
+    const fin = Math.min(this.paginaActual * this.usuariosPorPagina, total);
+
+    return `${inicio}-${fin}`;
+  }
+
+  aplicarFiltros() {
+    this.paginaActual = 1;
+  }
+
+  limpiarFiltros() {
+    this.terminoBusqueda = '';
+    this.filtroRol = 'todos';
+    this.filtroDivision = 'todas';
+    this.paginaActual = 1;
+  }
+
+  cambiarPagina(pagina: number) {
+    if (pagina < 1 || pagina > this.getTotalPaginas()) {
+      return;
+    }
+
+    this.paginaActual = pagina;
+  }
 }

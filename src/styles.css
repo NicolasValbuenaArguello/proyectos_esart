@@ -1,5 +1,21 @@
 html, body {
   height: 100%;
   margin: 0;
-  overflow: hidden; /* ❌ nunca scroll aquí */
+  overflow: hidden;
 }
+
+.modal-resumen{margin-bottom:18px;padding:18px;border:1px solid rgba(159,233,255,.16);border-radius:20px;background:linear-gradient(180deg,rgba(134,219,242,.12),rgba(255,255,255,.04));display:flex;justify-content:space-between;gap:16px;align-items:center}
+.resumen-identidad{display:flex;gap:14px;align-items:center;min-width:0}
+.resumen-avatar{width:72px;height:72px;border-radius:22px;overflow:hidden;border:1px solid rgba(214,229,239,.16);background:rgba(255,255,255,.06)}
+.resumen-avatar img{width:100%;height:100%;object-fit:cover}
+.resumen-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.resumen-copy strong{font-size:1.4rem;color:#fff;line-height:1.1}
+.resumen-copy span{color:#bfefff;font-weight:700}
+.resumen-copy small{color:#d9ebf5}
+.resumen-badges{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.summary-pill{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(214,229,239,.14);color:#f2fbff;font-size:.82rem;font-weight:700}
+.summary-pill.muted{color:#d9ebf5}
+.empty-permissions strong{display:block;margin:10px 0 6px;color:#fff}
+.modal-edicion{padding:84px 24px 24px 332px;justify-content:flex-end}
+app-crear-usuario{display:block}
+@media (max-width:760px){.modal-resumen,.resumen-identidad,.resumen-badges{flex-direction:column;align-items:stretch}.resumen-avatar{width:64px;height:64px}.resumen-badges{justify-content:flex-start}.modal-edicion{padding:10px;justify-content:center}}

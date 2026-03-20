@@ -1,154 +1,174 @@
-<div class="contenedor">
+<div class="usuario-shell">
+  <div class="usuario-header">
+    <div class="header-copy">
+      <span class="eyebrow">Gestion de usuarios</span>
+      <h2>{{ getTituloFormulario() }}</h2>
+      <p>{{ getSubtituloFormulario() }}</p>
+    </div>
 
-<h2>{{ usuario ? 'Editar Usuario' : 'Crear Usuario' }}</h2>
+    <div class="header-stats">
+      <article class="mini-stat">
+        <span>Permisos activos</span>
+        <strong>{{ getPermisosActivos() }}/{{ getPermisosDisponibles() }}</strong>
+      </article>
+
+      <article class="mini-stat">
+        <span>Ubicacion</span>
+        <strong>{{ getResumenUbicacion() }}</strong>
+      </article>
+    </div>
+  </div>
 
   <form [formGroup]="form" (ngSubmit)="guardar()">
-
     <div class="form-layout">
-
-      <!-- FOTO -->
-
-      <div class="foto-panel">
-
+      <aside class="foto-panel">
         <div class="drop-zone" (drop)="onDrop($event)" (dragover)="onDragOver($event)">
+          <div class="drop-icon"></div>
+          <strong>Foto del usuario</strong>
+          <p>Arrastre una imagen aqui o seleccione un archivo manualmente para personalizar el perfil.</p>
 
-          <p>Arrastre una foto aquí</p>
-          <p>o</p>
+          <input type="file" accept="image/*" (change)="onFileSelected($event)" hidden #fileInput>
 
-          <input type="file" (change)="onFileSelected($event)" hidden #fileInput>
-
-          <button type="button" (click)="fileInput.click()">
-
+          <button type="button" class="btn-upload" (click)="fileInput.click()">
             Cargar foto
-
           </button>
-
         </div>
 
-        <img *ngIf="preview" [src]="preview" class="preview">
+        <div class="preview-card" *ngIf="preview; else emptyPreview">
+          <img [src]="preview" class="preview" alt="Vista previa del usuario">
+          <div class="preview-caption">
+            <strong>{{ form.value.nombre_completo || 'Usuario en configuracion' }}</strong>
+            <span>{{ form.value.usuario || 'Sin nombre de usuario' }}</span>
+          </div>
+        </div>
 
-      </div>
+        <ng-template #emptyPreview>
+          <div class="preview-placeholder">
+            <span>Vista previa</span>
+            <strong>La imagen aparecera aqui</strong>
+          </div>
+        </ng-template>
+      </aside>
 
-
-      <!-- FORMULARIO -->
-
-      <div class="form-panel">
+      <section class="form-panel">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Datos principales</span>
+            <h3>Informacion general</h3>
+          </div>
+          <p>Complete los datos del usuario y ajuste su estructura organizacional antes de guardar.</p>
+        </div>
 
         <div class="grid">
-
-          <div class="campo">
+          <div class="campo campo-full">
             <label>Nombre completo</label>
-            <input type="text" formControlName="nombre_completo">
+            <input type="text" formControlName="nombre_completo" placeholder="Nombre y apellidos">
           </div>
 
           <div class="campo">
             <label>Correo</label>
-            <input type="email" formControlName="correo">
+            <input type="email" formControlName="correo" placeholder="correo@institucion.mil.co">
           </div>
 
           <div class="campo">
             <label>Usuario</label>
-            <input type="text" formControlName="usuario">
+            <input type="text" formControlName="usuario" placeholder="nombre.usuario">
           </div>
 
           <div class="campo">
             <label>Password</label>
-            <input type="password" formControlName="password">
+            <input
+              type="password"
+              formControlName="password"
+              [placeholder]="usuario ? 'Dejar vacio para conservar la actual' : 'Asignar contraseña inicial'">
           </div>
 
           <div class="campo">
             <label>Grado</label>
             <select formControlName="grado_id">
-              <option *ngFor="let g of grados" [value]="g.id">
-                {{g.nombre}}
-              </option>
-            </select>
-          </div>
-
-          <div class="campo">
-            <label>División</label>
-            <select formControlName="division_id" (change)="cargarBrigadas()">
-              <option *ngFor="let d of divisiones" [value]="d.id">
-                {{d.codigo}}
-              </option>
-            </select>
-          </div>
-
-          <div class="campo">
-            <label>Brigada</label>
-            <select formControlName="brigada_id" (change)="cargarBatallones()">
-              <option *ngFor="let b of brigadas" [value]="b.id">
-                {{b.codigo}}
-              </option>
-            </select>
-          </div>
-
-          <div class="campo">
-            <label>Batallón</label>
-            <select formControlName="batallon_id">
-              <option *ngFor="let b of batallones" [value]="b.id">
-                {{b.codigo}}
-              </option>
+              <option value="">Seleccione un grado</option>
+              <option *ngFor="let g of grados" [value]="g.id">{{ g.nombre }}</option>
             </select>
           </div>
 
           <div class="campo">
             <label>Rol</label>
             <select formControlName="rol_id">
-              <option *ngFor="let r of roles" [value]="r.id">
-                {{r.nombre}}
-              </option>
+              <option value="">Seleccione un rol</option>
+              <option *ngFor="let r of roles" [value]="r.id">{{ r.nombre }}</option>
             </select>
           </div>
 
+          <div class="campo">
+            <label>Division</label>
+            <select formControlName="division_id" (change)="cargarBrigadas()">
+              <option value="">Seleccione una division</option>
+              <option *ngFor="let d of divisiones" [value]="d.id">{{ d.codigo }}</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label>Brigada</label>
+            <select formControlName="brigada_id" (change)="cargarBatallones()">
+              <option value="">Seleccione una brigada</option>
+              <option *ngFor="let b of brigadas" [value]="b.id">{{ b.codigo }}</option>
+            </select>
+          </div>
+
+          <div class="campo campo-full">
+            <label>Batallon</label>
+            <select formControlName="batallon_id">
+              <option value="">Seleccione un batallon</option>
+              <option *ngFor="let b of batallones" [value]="b.id">{{ b.codigo }}</option>
+            </select>
+          </div>
         </div>
 
         <div class="botones">
-
           <button type="button" class="btn-permisos" (click)="abrirPermisos()">
-
             Configurar permisos
-
           </button>
 
-<button type="submit" class="btn-guardar">
+          <button type="submit" class="btn-guardar">
+            {{ usuario ? 'Actualizar usuario' : 'Crear usuario' }}
+          </button>
 
-{{ usuario ? 'Actualizar Usuario' : 'Crear Usuario' }}
-
-</button>
-<button
-*ngIf="usuario"
-type="button"
-class="btn-cancelar"
-(click)="cerrar.emit()">
-
-Cancelar
-
-</button>
-
+          <button *ngIf="usuario" type="button" class="btn-cancelar" (click)="cerrar.emit()">
+            Cancelar
+          </button>
         </div>
-
-      </div>
-
+      </section>
     </div>
-
   </form>
-
 </div>
 
-
-<!-- MODAL PERMISOS -->
-
 <div class="modal-permisos" *ngIf="mostrarPermisos">
-
   <div class="modal-content">
+    <div class="modal-head">
+      <div>
+        <span class="eyebrow">Permisos de acceso</span>
+        <h3>Configurar modulos habilitados</h3>
+        <p>Defina que paginas puede abrir este usuario y que acciones puede ejecutar en cada modulo.</p>
+      </div>
 
-    <h3>Permisos de acceso</h3>
+      <button class="cerrar-icono" type="button" (click)="cerrarPermisos()">&times;</button>
+    </div>
+
+    <div class="permissions-summary">
+      <article class="permission-pill">
+        <span>Paginas activas</span>
+        <strong>{{ getPermisosActivos() }}</strong>
+      </article>
+
+      <article class="permission-pill">
+        <span>Total disponibles</span>
+        <strong>{{ getPermisosDisponibles() }}</strong>
+      </article>
+    </div>
 
     <div class="tabla-permisos">
-
       <div class="fila header">
-        <div>Página</div>
+        <div>Pagina</div>
         <div>Acceso</div>
         <div>Ver</div>
         <div>Crear</div>
@@ -157,77 +177,59 @@ Cancelar
       </div>
 
       <div class="fila" *ngFor="let p of paginas">
-
-        <div>{{p.nombre}}</div>
-
-        <!-- PERMISO ACCESO -->
-
-        <div>
-
-          <input
-type="checkbox"
-[(ngModel)]="p.tiene_permiso"
-(change)="toggleAcceso(p)"
-[ngModelOptions]="{standalone:true}">
-
+        <div class="pagina-cell">
+          <strong>{{ p.nombre }}</strong>
+          <span>{{ p.ruta }}</span>
         </div>
 
-        <!-- VER -->
-
         <div>
-
           <input
-          type="checkbox"
-          [(ngModel)]="p.ver"
-          [disabled]="!p.tiene_permiso"
-          [ngModelOptions]="{standalone:true}">
-
+            type="checkbox"
+            [(ngModel)]="p.tiene_permiso"
+            (change)="toggleAcceso(p)"
+            [ngModelOptions]="{ standalone: true }">
         </div>
 
-        <!-- CREAR -->
-
         <div>
-
           <input
-          type="checkbox"
-          [(ngModel)]="p.crear"
-          [disabled]="!p.tiene_permiso"
-          [ngModelOptions]="{standalone:true}">
-
+            type="checkbox"
+            [(ngModel)]="p.ver"
+            [disabled]="!p.tiene_permiso"
+            (change)="togglePermisoSecundario(p)"
+            [ngModelOptions]="{ standalone: true }">
         </div>
 
-        <!-- EDITAR -->
-
         <div>
-
           <input
-          type="checkbox"
-          [(ngModel)]="p.editar"
-          [disabled]="!p.tiene_permiso"
-          [ngModelOptions]="{standalone:true}">
-
+            type="checkbox"
+            [(ngModel)]="p.crear"
+            [disabled]="!p.tiene_permiso"
+            (change)="togglePermisoSecundario(p)"
+            [ngModelOptions]="{ standalone: true }">
         </div>
 
-        <!-- ELIMINAR -->
-
         <div>
-
           <input
-          type="checkbox"
-          [(ngModel)]="p.eliminar"
-          [disabled]="!p.tiene_permiso"
-          [ngModelOptions]="{standalone:true}">
-
+            type="checkbox"
+            [(ngModel)]="p.editar"
+            [disabled]="!p.tiene_permiso"
+            (change)="togglePermisoSecundario(p)"
+            [ngModelOptions]="{ standalone: true }">
         </div>
 
+        <div>
+          <input
+            type="checkbox"
+            [(ngModel)]="p.eliminar"
+            [disabled]="!p.tiene_permiso"
+            (change)="togglePermisoSecundario(p)"
+            [ngModelOptions]="{ standalone: true }">
+        </div>
       </div>
-
     </div>
 
-    <button class="cerrar" (click)="cerrarPermisos()">
-      Cerrar
-    </button>
-
+    <div class="modal-actions">
+      <button class="cerrar" type="button" (click)="cerrarPermisos()">Cerrar</button>
+    </div>
   </div>
-
 </div>

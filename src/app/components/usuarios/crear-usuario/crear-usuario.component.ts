@@ -1,9 +1,18 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
-
 import { UsuariosService } from '../../../services/usuarios.service';
+
+interface PaginaConfig {
+  nombre: string;
+  ruta: string;
+  tiene_permiso: boolean;
+  ver: boolean;
+  crear: boolean;
+  editar: boolean;
+  eliminar: boolean;
+}
 
 @Component({
   selector: 'app-crear-usuario',
@@ -13,10 +22,9 @@ import { UsuariosService } from '../../../services/usuarios.service';
   styleUrls: ['./crear-usuario.component.css']
 })
 export class CrearUsuarioComponent implements OnInit {
-
   @Input() usuario: any = null;
-  @Output() cerrar = new EventEmitter();
-  @Output() actualizado = new EventEmitter();
+  @Output() cerrar = new EventEmitter<void>();
+  @Output() actualizado = new EventEmitter<void>();
 
   form!: FormGroup;
 
@@ -25,14 +33,12 @@ export class CrearUsuarioComponent implements OnInit {
   brigadas: any[] = [];
   batallones: any[] = [];
   roles: any[] = [];
-  paginas: any[] = [];
+  paginas: PaginaConfig[] = [];
 
   mostrarPermisos = false;
-
-  preview: any = null;
-  fotoSeleccionada: any = null;
-
-  servidorArchivos = "http://localhost:9000/files";
+  preview: string | null = null;
+  fotoSeleccionada: File | null = null;
+  servidorArchivos = 'http://localhost:9000/files';
 
   constructor(
     private fb: FormBuilder,
@@ -40,7 +46,6 @@ export class CrearUsuarioComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-
     this.form = this.fb.group({
       nombre_completo: [''],
       correo: [''],
@@ -56,113 +61,83 @@ export class CrearUsuarioComponent implements OnInit {
     this.cargarDatos();
   }
 
-  /* =====================================================
-     CARGAR DATOS
-  ===================================================== */
-
   cargarDatos() {
-
     forkJoin({
-
       grados: this.usuariosService.getGrados(),
       divisiones: this.usuariosService.getDivisiones(),
       roles: this.usuariosService.getRoles(),
       paginas: this.usuariosService.getPaginas()
-
     }).subscribe((data: any) => {
-
       this.grados = data.grados;
       this.divisiones = data.divisiones;
       this.roles = data.roles;
 
-      this.paginas = data.paginas.map((p: any) => {
-
-        const permisoUsuario = this.usuario?.permisos?.find(
-          (x: any) => x.pagina === p.nombre
-        );
+      const paginasBase = (data.paginas || []).map((pagina: any) => {
+        const permisoUsuario = this.usuario?.permisos?.find((permiso: any) => permiso.pagina === pagina.nombre);
 
         return {
-          ...p,
+          ...pagina,
           tiene_permiso: permisoUsuario?.tiene_permiso ?? false,
           ver: permisoUsuario?.ver ?? false,
           crear: permisoUsuario?.crear ?? false,
           editar: permisoUsuario?.editar ?? false,
           eliminar: permisoUsuario?.eliminar ?? false
         };
-
       });
 
+      this.paginas = this.asegurarPaginasEspeciales(paginasBase);
+
       if (this.usuario) {
-
         this.form.patchValue({
-
           nombre_completo: this.usuario.nombre,
           correo: this.usuario.correo,
           usuario: this.usuario.usuario,
-
           grado_id: this.usuario.grado_id,
           division_id: this.usuario.division_id,
           brigada_id: this.usuario.brigada_id,
           batallon_id: this.usuario.batallon_id,
           rol_id: this.usuario.rol_id
-
         });
 
         this.preview = this.obtenerFoto(this.usuario.foto);
 
         if (this.usuario.division_id) {
-
-          this.usuariosService
-            .getBrigadas(this.usuario.division_id)
-            .subscribe((r: any) => this.brigadas = r);
-
+          this.usuariosService.getBrigadas(this.usuario.division_id)
+            .subscribe((response: any) => this.brigadas = response);
         }
 
         if (this.usuario.brigada_id) {
-
-          this.usuariosService
-            .getBatallones(this.usuario.brigada_id)
-            .subscribe((r: any) => this.batallones = r);
-
+          this.usuariosService.getBatallones(this.usuario.brigada_id)
+            .subscribe((response: any) => this.batallones = response);
         }
-
       }
-
     });
-
   }
-
-  /* =====================================================
-     CARGAR BRIGADAS
-  ===================================================== */
 
   cargarBrigadas() {
-
     const division = this.form.value.division_id;
+    this.form.patchValue({ brigada_id: '', batallon_id: '' });
+    this.batallones = [];
 
-    this.usuariosService
-      .getBrigadas(division)
-      .subscribe(r => this.brigadas = r);
+    if (!division) {
+      this.brigadas = [];
+      return;
+    }
 
+    this.usuariosService.getBrigadas(division).subscribe((response) => this.brigadas = response);
   }
-
-  /* =====================================================
-     CARGAR BATALLONES
-  ===================================================== */
 
   cargarBatallones() {
-
     const brigada = this.form.value.brigada_id;
+    this.form.patchValue({ batallon_id: '' });
 
-    this.usuariosService
-      .getBatallones(brigada)
-      .subscribe(r => this.batallones = r);
+    if (!brigada) {
+      this.batallones = [];
+      return;
+    }
 
+    this.usuariosService.getBatallones(brigada).subscribe((response) => this.batallones = response);
   }
-
-  /* =====================================================
-     MODAL PERMISOS
-  ===================================================== */
 
   abrirPermisos() {
     this.mostrarPermisos = true;
@@ -172,163 +147,144 @@ export class CrearUsuarioComponent implements OnInit {
     this.mostrarPermisos = false;
   }
 
-  /* =====================================================
-     FOTO USUARIO
-  ===================================================== */
+  onFileSelected(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
 
-  onFileSelected(event: any) {
-
-    const file = event.target.files[0];
-
-    if (file) {
-
-      this.fotoSeleccionada = file;
-
-      const reader = new FileReader();
-
-      reader.onload = (e: any) => {
-        this.preview = e.target.result;
-      };
-
-      reader.readAsDataURL(file);
+    if (!file) {
+      return;
     }
 
+    this.fotoSeleccionada = file;
+    const reader = new FileReader();
+
+    reader.onload = (loadEvent) => {
+      this.preview = String(loadEvent.target?.result || '');
+    };
+
+    reader.readAsDataURL(file);
   }
 
-  onDrop(event: any) {
-
+  onDrop(event: DragEvent) {
     event.preventDefault();
+    const file = event.dataTransfer?.files?.[0];
 
-    const file = event.dataTransfer.files[0];
+    if (!file) {
+      return;
+    }
 
-    this.onFileSelected({ target: { files: [file] } });
-
+    this.onFileSelected({ target: { files: [file] } } as unknown as Event);
   }
 
-  onDragOver(event: any) {
+  onDragOver(event: DragEvent) {
     event.preventDefault();
   }
-
-  /* =====================================================
-     GUARDAR USUARIO
-  ===================================================== */
 
   guardar() {
-
     const formData = new FormData();
-
-    formData.append("nombre_completo", this.form.value.nombre_completo);
-    formData.append("correo", this.form.value.correo);
-    formData.append("usuario", this.form.value.usuario);
+    formData.append('nombre_completo', this.form.value.nombre_completo);
+    formData.append('correo', this.form.value.correo);
+    formData.append('usuario', this.form.value.usuario);
 
     if (this.form.value.password) {
-      formData.append("password", this.form.value.password);
+      formData.append('password', this.form.value.password);
     }
 
-    formData.append("grado_id", this.form.value.grado_id);
-    formData.append("division_id", this.form.value.division_id);
-    formData.append("brigada_id", this.form.value.brigada_id);
-    formData.append("batallon_id", this.form.value.batallon_id);
-
-    formData.append("rol_id", this.form.value.rol_id);
-
-    // ENVIAR TODAS LAS PAGINAS
-    formData.append("permisos", JSON.stringify(this.paginas));
+    formData.append('grado_id', this.form.value.grado_id);
+    formData.append('division_id', this.form.value.division_id);
+    formData.append('brigada_id', this.form.value.brigada_id);
+    formData.append('batallon_id', this.form.value.batallon_id);
+    formData.append('rol_id', this.form.value.rol_id);
+    formData.append('permisos', JSON.stringify(this.paginas));
 
     if (this.fotoSeleccionada) {
-      formData.append("foto", this.fotoSeleccionada);
+      formData.append('foto', this.fotoSeleccionada);
     }
-
-    /* =========================
-       EDITAR
-    ========================= */
 
     if (this.usuario) {
-
-      this.usuariosService
-        .actualizarUsuario(this.usuario.id, formData)
-        .subscribe(() => {
-
-          alert("Usuario actualizado");
-
-          this.actualizado.emit();
-
-        });
-
+      this.usuariosService.actualizarUsuario(this.usuario.id, formData).subscribe(() => {
+        alert('Usuario actualizado');
+        this.actualizado.emit();
+      });
+      return;
     }
 
-    /* =========================
-       CREAR
-    ========================= */
-
-    else {
-
-      this.usuariosService
-        .crearUsuario(formData)
-        .subscribe(() => {
-
-          alert("Usuario creado");
-
-          this.actualizado.emit();
-
-        });
-
-    }
-
+    this.usuariosService.crearUsuario(formData).subscribe(() => {
+      alert('Usuario creado');
+      this.actualizado.emit();
+    });
   }
-
-  /* =====================================================
-     FOTO
-  ===================================================== */
 
   obtenerFoto(ruta: string) {
-
     if (!ruta) {
-      return "assets/user.png";
+      return 'assets/user.png';
     }
 
-    ruta = ruta.replace("uploads/", "");
-
-    return `${this.servidorArchivos}/${ruta}`;
-
+    return `${this.servidorArchivos}/${ruta.replace('uploads/', '')}`;
   }
 
-  /* =====================================================
-     TOGGLE ACCESO
-  ===================================================== */
-
-  toggleAcceso(p: any) {
-
-    if (p.tiene_permiso) {
-
-      p.ver = true;
-      p.crear = true;
-      p.editar = true;
-      p.eliminar = true;
-
-    } else {
-
-      p.ver = false;
-      p.crear = false;
-      p.editar = false;
-      p.eliminar = false;
-
+  toggleAcceso(pagina: PaginaConfig) {
+    if (pagina.tiene_permiso) {
+      pagina.ver = true;
+      pagina.crear = true;
+      pagina.editar = true;
+      pagina.eliminar = true;
+      return;
     }
 
+    pagina.ver = false;
+    pagina.crear = false;
+    pagina.editar = false;
+    pagina.eliminar = false;
   }
 
-  /* =====================================================
-     VALIDAR PERMISOS SECUNDARIOS
-  ===================================================== */
+  togglePermisoSecundario(pagina: PaginaConfig) {
+    if (!pagina.ver && !pagina.crear && !pagina.editar && !pagina.eliminar) {
+      pagina.tiene_permiso = false;
+    }
+  }
 
-  togglePermisoSecundario(p: any) {
+  getTituloFormulario(): string {
+    return this.usuario ? 'Editar usuario' : 'Crear usuario';
+  }
 
-    if (!p.ver && !p.crear && !p.editar && !p.eliminar) {
+  getSubtituloFormulario(): string {
+    return this.usuario
+      ? 'Actualice informacion general, imagen y permisos de acceso institucional.'
+      : 'Registre un nuevo usuario y configure sus permisos antes de guardarlo.';
+  }
 
-      p.tiene_permiso = false;
+  getPermisosActivos(): number {
+    return this.paginas.filter((pagina) => pagina.tiene_permiso).length;
+  }
 
+  getPermisosDisponibles(): number {
+    return this.paginas.length;
+  }
+
+  getResumenUbicacion(): string {
+    const division = this.divisiones.find((item) => String(item.id) === String(this.form?.value.division_id))?.codigo;
+    const brigada = this.brigadas.find((item) => String(item.id) === String(this.form?.value.brigada_id))?.codigo;
+    const batallon = this.batallones.find((item) => String(item.id) === String(this.form?.value.batallon_id))?.codigo;
+
+    return [division, brigada, batallon].filter(Boolean).join(' / ') || 'Pendiente de seleccionar';
+  }
+
+  private asegurarPaginasEspeciales(paginas: any[]): PaginaConfig[] {
+    const paginaPersonal = paginas.find((pagina) => pagina.ruta === '/personal/cargue');
+
+    if (!paginaPersonal) {
+      paginas.push({
+        nombre: 'Cargue de personal',
+        ruta: '/personal/cargue',
+        tiene_permiso: false,
+        ver: false,
+        crear: false,
+        editar: false,
+        eliminar: false
+      });
     }
 
+    return paginas.sort((actual, siguiente) => String(actual.nombre).localeCompare(String(siguiente.nombre)));
   }
-
 }

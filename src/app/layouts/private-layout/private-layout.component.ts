@@ -1,9 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { NgClass } from '@angular/common';
 
 import { SidebarComponent } from '../../components/sidebar/sidebar.component';
-import { MenuComponent } from '../../components/menu/menu.component';
 import { LayoutService } from '../../services/layout.service';
 
 @Component({
@@ -12,7 +10,6 @@ import { LayoutService } from '../../services/layout.service';
   imports: [
     RouterOutlet,
     SidebarComponent,
-    MenuComponent,
   ],
   templateUrl: './private-layout.component.html',
   styleUrls: ['./private-layout.component.css']

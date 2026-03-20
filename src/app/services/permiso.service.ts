@@ -1,74 +1,73 @@
 import { Injectable } from '@angular/core';
+import { AuthService, PaginaPermiso } from './auth.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class PermisoService {
+  paginas: PaginaPermiso[] = [];
 
-  paginas:any[]=[];
+  constructor(private authService: AuthService) {}
 
-  cargar(){
+  cargar() {
+    this.paginas = this.authService.getPaginas();
+  }
 
-    const data=localStorage.getItem("paginas");
-    
-
-    if(data){
-      this.paginas=JSON.parse(data);
+  tienePermiso(ruta: string) {
+    if (this.esSuperUsuario()) {
+      return true;
     }
 
+    return this.buscarPermiso(ruta)?.permiso ?? false;
   }
 
-tienePermiso(ruta:string){
+  puedeCrear(ruta: string) {
+    if (this.esSuperUsuario()) {
+      return true;
+    }
 
-  const rol = localStorage.getItem("rol");
-
-  if(rol === "SUPER"){
-    return true;
+    return this.buscarPermiso(ruta)?.crear ?? false;
   }
 
-  const p=this.paginas.find(x=>ruta.startsWith(x.ruta));
-  console.log(p)
-  return p?.permiso ?? false;
+  puedeEditar(ruta: string) {
+    if (this.esSuperUsuario()) {
+      return true;
+    }
 
-}
-puedeCrear(ruta:string){
-
-  const rol = localStorage.getItem("rol");
-
-  if(rol === "SUPER"){
-    return true;
+    return this.buscarPermiso(ruta)?.editar ?? false;
   }
 
-  const p=this.paginas.find(x=>ruta.startsWith(x.ruta));
+  puedeEliminar(ruta: string) {
+    if (this.esSuperUsuario()) {
+      return true;
+    }
 
-  return p?.crear ?? false;
-
-}
-puedeEditar(ruta:string){
-
-  const rol = localStorage.getItem("rol");
-
-  if(rol === "SUPER"){
-    return true;
+    return this.buscarPermiso(ruta)?.eliminar ?? false;
   }
 
-  const p=this.paginas.find(x=>ruta.startsWith(x.ruta));
+  private buscarPermiso(ruta: string): PaginaPermiso | undefined {
+    const rutasRelacionadas = this.obtenerRutasRelacionadas(ruta);
 
-  return p?.editar ?? false;
-
-}
-
-puedeEliminar(ruta:string){
-
-  const rol = localStorage.getItem("rol");
-
-  if(rol === "SUPER"){
-    return true;
+    return this.paginas.find((item) =>
+      rutasRelacionadas.some((rutaRelacionada) =>
+        rutaRelacionada === item.ruta ||
+        rutaRelacionada.startsWith(`${item.ruta}/`) ||
+        item.ruta.startsWith(`${rutaRelacionada}/`)
+      )
+    );
   }
 
-  const p=this.paginas.find(x=>ruta.startsWith(x.ruta));
+  private obtenerRutasRelacionadas(ruta: string): string[] {
+    const relacionadas = [ruta];
 
-  return p?.eliminar ?? false;
+    if (ruta === '/personal/cargue') {
+      relacionadas.push('/personal');
+    }
 
-}
+    return relacionadas;
+  }
+
+  private esSuperUsuario(): boolean {
+    return this.authService.getRol() === 'SUPER';
+  }
 }

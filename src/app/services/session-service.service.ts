@@ -1,14 +1,16 @@
 import { Injectable } from '@angular/core';
+import { AuthService } from './auth.service';
 
 @Injectable({ providedIn: 'root' })
 export class SessionService {
+  constructor(private authService: AuthService) {}
 
   getRoles(): string[] {
-    return JSON.parse(localStorage.getItem('roles') || '[]');
+    return this.authService.getRoles();
   }
 
   getPermisos(): string[] {
-    return JSON.parse(localStorage.getItem('permisos') || '[]');
+    return this.authService.getPermisos();
   }
 
   tieneRol(rol: string): boolean {
@@ -20,6 +22,6 @@ export class SessionService {
   }
 
   limpiar() {
-    localStorage.clear();
+    this.authService.logout();
   }
 }

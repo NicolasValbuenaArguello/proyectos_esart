@@ -14,16 +14,16 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it(`should have the 'comat' title`, () => {
+  it(`should have the 'ESART' title`, () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
-    expect(app.title).toEqual('comat');
+    expect(app.title).toEqual('ESART');
   });
 
-  it('should render title', () => {
+  it('should render router outlet container', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, comat');
+    expect(compiled.querySelector('router-outlet')).toBeTruthy();
   });
 });

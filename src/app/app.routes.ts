@@ -16,7 +16,7 @@ import { UsuariosComponent } from './components/usuarios/usuarios/usuarios.compo
 
 export const routes: Routes = [
 
-{ path:'', component:LoginComponent },
+{ path:'', component:LoginComponent, pathMatch: 'full' },
 
 { path:'nosotros', component:NosotrosComponent },
 
@@ -32,6 +32,13 @@ export const routes: Routes = [
     // USUARIOS
     { path:'usuarios/nuevos', component:CrearUsuarioComponent },
     { path:'usuarios/listado', component:UsuariosComponent },
+
+    // PERSONAL
+    {
+      path:'personal/cargue',
+      loadComponent: () => import('./components/personal/cargue-personal/cargue-personal.component')
+        .then((module) => module.CarguePersonalComponent)
+    },
 
 
     // UNIDADES
