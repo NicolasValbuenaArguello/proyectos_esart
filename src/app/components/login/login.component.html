@@ -1,0 +1,91 @@
+<app-menu></app-menu>
+
+<div class="contenido-central">
+  <section class="hero-login">
+    <div class="intro-panel">
+      <div class="intro-badge">Plataforma institucional</div>
+
+      <div class="titulo-sistema">
+        <span class="kicker">Acceso seguro</span>
+        <h1>COMAT</h1>
+        <p>Centro Operativo de Monitoreo y Analisis Territorial</p>
+      </div>
+
+      <div class="intro-copy">
+        <p class="lead">
+          Consolide operaciones, monitoreo y analisis territorial desde una interfaz clara, moderna y confiable.
+        </p>
+
+        <div class="info-grid">
+          <div class="info-card">
+            <span class="info-label">Cobertura</span>
+            <strong>Seguimiento centralizado</strong>
+          </div>
+
+          <div class="info-card">
+            <span class="info-label">Seguridad</span>
+            <strong>Acceso por credenciales</strong>
+          </div>
+
+          <div class="info-card">
+            <span class="info-label">Operacion</span>
+            <strong>Gestion continua del sistema</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="access-panel">
+      <div class="panel-shell">
+        <div class="panel-head">
+          <span class="panel-chip">Portal de autenticacion</span>
+          <h2>Ingreso al sistema</h2>
+          <p>Use sus credenciales registradas para continuar.</p>
+        </div>
+
+        <button class="btn-toggle" type="button" (click)="toggleLogin()">
+          <span class="toggle-indicator"></span>
+          {{ mostrarLogin ? 'Ocultar formulario' : 'Acceso al sistema' }}
+        </button>
+
+        <div class="login-card" [class.show]="mostrarLogin">
+          <form novalidate>
+            <div class="field-group">
+              <label for="usuario">Usuario</label>
+              <input
+                id="usuario"
+                type="text"
+                name="usuario"
+                class="dark-input"
+                placeholder="Ingrese su usuario"
+                [(ngModel)]="usuario">
+            </div>
+
+            <div class="field-group">
+              <label for="password">Contrasena</label>
+              <input
+                id="password"
+                type="password"
+                name="password"
+                class="dark-input"
+                placeholder="Ingrese su contrasena"
+                [(ngModel)]="password">
+            </div>
+
+            <button
+              type="button"
+              class="btn-login"
+              (click)="login()"
+              [disabled]="cargando">
+              {{ cargando ? 'Validando acceso...' : 'Ingresar' }}
+            </button>
+
+            <div *ngIf="errorMensaje" class="alerta-error">
+              {{ errorMensaje }}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

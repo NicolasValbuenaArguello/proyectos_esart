@@ -1,0 +1,398 @@
+.contenedor{
+
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(420px,1fr));
+gap:25px;
+padding:30px;
+
+}
+
+
+.usuario-card{
+
+background:white;
+border-radius:14px;
+padding:20px;
+box-shadow:0 10px 25px rgba(0,0,0,0.08);
+transition:all .25s;
+
+}
+
+.usuario-card:hover{
+
+transform:translateY(-3px);
+box-shadow:0 14px 30px rgba(0,0,0,0.12);
+
+}
+
+
+.usuario-header{
+
+display:flex;
+gap:20px;
+align-items:center;
+
+}
+
+
+.foto{
+
+width:85px;
+height:85px;
+border-radius:50%;
+object-fit:cover;
+border:3px solid #e6e6e6;
+
+}
+
+
+.datos h3{
+
+margin:0;
+font-size:18px;
+font-weight:600;
+
+}
+
+.meta{
+
+display:flex;
+flex-direction:column;
+font-size:13px;
+color:#555;
+margin-top:5px;
+
+}
+
+
+.acciones{
+
+margin-top:15px;
+display:flex;
+gap:10px;
+
+}
+
+
+.btn-permisos{
+
+background:#4f46e5;
+color:white;
+border:none;
+padding:8px 14px;
+border-radius:8px;
+cursor:pointer;
+font-size:13px;
+
+}
+
+.btn-permisos:hover{
+
+background:#4338ca;
+
+}
+
+
+.btn-editar{
+
+background:#f1f1f1;
+border:none;
+padding:8px 14px;
+border-radius:8px;
+cursor:pointer;
+font-size:13px;
+
+}
+
+.btn-editar:hover{
+
+background:#e4e4e4;
+
+}
+
+
+.permisos{
+
+margin-top:15px;
+animation:fade .25s ease;
+
+}
+
+
+.permisos table{
+
+width:100%;
+border-collapse:collapse;
+
+}
+
+.permisos th{
+
+background:#2c3e50;
+color:white;
+font-size:12px;
+padding:6px;
+
+}
+
+.permisos td{
+
+border:1px solid #ddd;
+padding:6px;
+font-size:12px;
+text-align:center;
+
+}
+
+
+@keyframes fade{
+
+from{opacity:0; transform:translateY(-5px);}
+to{opacity:1; transform:translateY(0);}
+
+}
+/* ========================= */
+/* FONDO MODAL */
+/* ========================= */
+
+.modal-fondo{
+
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.45);
+display:flex;
+align-items:center;
+justify-content:center;
+z-index:1000;
+
+}
+
+
+/* ========================= */
+/* CONTENIDO MODAL */
+/* ========================= */
+
+.modal-permisos{
+
+background:white;
+padding:25px;
+border-radius:12px;
+width:650px;
+max-width:90%;
+box-shadow:0 15px 40px rgba(0,0,0,0.3);
+animation:aparecer .25s ease;
+
+}
+
+.modal-permisos h2{
+
+margin-top:0;
+margin-bottom:15px;
+
+}
+
+
+/* ========================= */
+/* TABLA */
+/* ========================= */
+
+.modal-permisos table{
+
+width:100%;
+border-collapse:collapse;
+
+}
+
+.modal-permisos th{
+
+background:#2c3e50;
+color:white;
+padding:7px;
+font-size:13px;
+
+}
+
+.modal-permisos td{
+
+border:1px solid #ddd;
+padding:6px;
+text-align:center;
+font-size:12px;
+
+}
+
+
+/* ========================= */
+/* BOTON */
+/* ========================= */
+
+.btn-cerrar{
+
+margin-top:15px;
+background:#4f46e5;
+color:white;
+border:none;
+padding:8px 14px;
+border-radius:8px;
+cursor:pointer;
+
+}
+
+.btn-cerrar:hover{
+
+background:#4338ca;
+
+}
+
+
+/* ========================= */
+/* ANIMACION */
+/* ========================= */
+
+@keyframes aparecer{
+
+from{
+opacity:0;
+transform:scale(.9);
+}
+
+to{
+opacity:1;
+transform:scale(1);
+}
+
+}
+.modal-foto{
+
+background:white;
+padding:25px;
+border-radius:12px;
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:15px;
+box-shadow:0 15px 40px rgba(0,0,0,0.3);
+animation:aparecer .25s ease;
+
+}
+
+.foto-grande{
+
+max-width:400px;
+max-height:400px;
+border-radius:10px;
+object-fit:cover;
+
+}
+
+.foto{
+
+cursor:pointer;
+
+}
+/* ========================= */
+/* VISOR FOTO FULLSCREEN */
+/* ========================= */
+
+.visor-foto-fondo{
+
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+
+background:rgba(0,0,0,0.85);
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+z-index:2000;
+
+animation:fadeIn .25s ease;
+
+}
+
+.visor-foto-contenedor{
+
+position:relative;
+
+}
+
+.visor-foto{
+
+max-width:90vw;
+max-height:90vh;
+
+border-radius:10px;
+
+transition:transform .15s ease;
+
+cursor:zoom-in;
+
+}
+
+.visor-cerrar{
+
+position:fixed;
+
+top:80px;
+right:70px;
+
+background:#ff3b3b;
+color:white;
+
+border:none;
+width:40px;
+height:40px;
+
+border-radius:50%;
+
+cursor:pointer;
+font-size:20px;
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+z-index:2100;
+
+transition:0.2s;
+
+}
+
+.visor-cerrar:hover{
+
+background:#ff0000;
+transform:scale(1.1);
+
+}
+.visor-foto{
+
+cursor:zoom-in;
+
+}
+/* animacion */
+
+@keyframes fadeIn{
+
+from{opacity:0}
+to{opacity:1}
+
+}
+.btn-eliminar{
+background:#b92c2c;
+color:white;
+border:none;
+padding:8px 14px;
+border-radius:6px;
+cursor:pointer;
+}
+
+.btn-eliminar:hover{
+background:#ff3b3b;
+}

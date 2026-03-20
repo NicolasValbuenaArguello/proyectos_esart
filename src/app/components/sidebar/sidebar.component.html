@@ -1,0 +1,61 @@
+<div class="sidebar" [class.collapsed]="layout.collapsed">
+
+  <div class="toggle-btn" (click)="toggleSidebar()">
+    ☰
+  </div>
+
+  <ul class="menu">
+
+<ng-container *ngFor="let item of menu">
+
+<li *ngIf="tieneAccesoMenu(item.children)">
+
+  <div class="menu-item" (click)="toggle(item)">
+
+    <span class="icon">
+      {{item.icon}}
+    </span>
+
+    <span class="label" *ngIf="!layout.collapsed">
+      {{item.label}}
+    </span>
+
+    <span class="arrow"
+          *ngIf="!layout.collapsed"
+          [class.open]="item.expanded">
+
+      ▶
+
+    </span>
+
+  </div>
+
+  <ul class="submenu" *ngIf="item.expanded">
+
+<li *ngFor="let child of item.children">
+
+  <a 
+  *ngIf="hasAccess(child.route)"
+  [routerLink]="child.route">
+
+  {{child.label}}
+
+  </a>
+
+</li>
+
+  </ul>
+
+</li>
+
+</ng-container>
+
+  </ul>
+
+  <div class="logout-container">
+    <button class="btn-logout" (click)="logout()">
+      Cerrar sesión
+    </button>
+  </div>
+
+</div>

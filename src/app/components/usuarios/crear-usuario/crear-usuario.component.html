@@ -1,0 +1,233 @@
+<div class="contenedor">
+
+<h2>{{ usuario ? 'Editar Usuario' : 'Crear Usuario' }}</h2>
+
+  <form [formGroup]="form" (ngSubmit)="guardar()">
+
+    <div class="form-layout">
+
+      <!-- FOTO -->
+
+      <div class="foto-panel">
+
+        <div class="drop-zone" (drop)="onDrop($event)" (dragover)="onDragOver($event)">
+
+          <p>Arrastre una foto aquí</p>
+          <p>o</p>
+
+          <input type="file" (change)="onFileSelected($event)" hidden #fileInput>
+
+          <button type="button" (click)="fileInput.click()">
+
+            Cargar foto
+
+          </button>
+
+        </div>
+
+        <img *ngIf="preview" [src]="preview" class="preview">
+
+      </div>
+
+
+      <!-- FORMULARIO -->
+
+      <div class="form-panel">
+
+        <div class="grid">
+
+          <div class="campo">
+            <label>Nombre completo</label>
+            <input type="text" formControlName="nombre_completo">
+          </div>
+
+          <div class="campo">
+            <label>Correo</label>
+            <input type="email" formControlName="correo">
+          </div>
+
+          <div class="campo">
+            <label>Usuario</label>
+            <input type="text" formControlName="usuario">
+          </div>
+
+          <div class="campo">
+            <label>Password</label>
+            <input type="password" formControlName="password">
+          </div>
+
+          <div class="campo">
+            <label>Grado</label>
+            <select formControlName="grado_id">
+              <option *ngFor="let g of grados" [value]="g.id">
+                {{g.nombre}}
+              </option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label>División</label>
+            <select formControlName="division_id" (change)="cargarBrigadas()">
+              <option *ngFor="let d of divisiones" [value]="d.id">
+                {{d.codigo}}
+              </option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label>Brigada</label>
+            <select formControlName="brigada_id" (change)="cargarBatallones()">
+              <option *ngFor="let b of brigadas" [value]="b.id">
+                {{b.codigo}}
+              </option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label>Batallón</label>
+            <select formControlName="batallon_id">
+              <option *ngFor="let b of batallones" [value]="b.id">
+                {{b.codigo}}
+              </option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label>Rol</label>
+            <select formControlName="rol_id">
+              <option *ngFor="let r of roles" [value]="r.id">
+                {{r.nombre}}
+              </option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="botones">
+
+          <button type="button" class="btn-permisos" (click)="abrirPermisos()">
+
+            Configurar permisos
+
+          </button>
+
+<button type="submit" class="btn-guardar">
+
+{{ usuario ? 'Actualizar Usuario' : 'Crear Usuario' }}
+
+</button>
+<button
+*ngIf="usuario"
+type="button"
+class="btn-cancelar"
+(click)="cerrar.emit()">
+
+Cancelar
+
+</button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </form>
+
+</div>
+
+
+<!-- MODAL PERMISOS -->
+
+<div class="modal-permisos" *ngIf="mostrarPermisos">
+
+  <div class="modal-content">
+
+    <h3>Permisos de acceso</h3>
+
+    <div class="tabla-permisos">
+
+      <div class="fila header">
+        <div>Página</div>
+        <div>Acceso</div>
+        <div>Ver</div>
+        <div>Crear</div>
+        <div>Editar</div>
+        <div>Eliminar</div>
+      </div>
+
+      <div class="fila" *ngFor="let p of paginas">
+
+        <div>{{p.nombre}}</div>
+
+        <!-- PERMISO ACCESO -->
+
+        <div>
+
+          <input
+type="checkbox"
+[(ngModel)]="p.tiene_permiso"
+(change)="toggleAcceso(p)"
+[ngModelOptions]="{standalone:true}">
+
+        </div>
+
+        <!-- VER -->
+
+        <div>
+
+          <input
+          type="checkbox"
+          [(ngModel)]="p.ver"
+          [disabled]="!p.tiene_permiso"
+          [ngModelOptions]="{standalone:true}">
+
+        </div>
+
+        <!-- CREAR -->
+
+        <div>
+
+          <input
+          type="checkbox"
+          [(ngModel)]="p.crear"
+          [disabled]="!p.tiene_permiso"
+          [ngModelOptions]="{standalone:true}">
+
+        </div>
+
+        <!-- EDITAR -->
+
+        <div>
+
+          <input
+          type="checkbox"
+          [(ngModel)]="p.editar"
+          [disabled]="!p.tiene_permiso"
+          [ngModelOptions]="{standalone:true}">
+
+        </div>
+
+        <!-- ELIMINAR -->
+
+        <div>
+
+          <input
+          type="checkbox"
+          [(ngModel)]="p.eliminar"
+          [disabled]="!p.tiene_permiso"
+          [ngModelOptions]="{standalone:true}">
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <button class="cerrar" (click)="cerrarPermisos()">
+      Cerrar
+    </button>
+
+  </div>
+
+</div>
