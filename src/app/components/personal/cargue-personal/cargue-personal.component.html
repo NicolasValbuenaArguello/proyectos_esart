@@ -4,11 +4,14 @@
       <span class="eyebrow">Modulo de personal</span>
       <h1>Listado de personal de artilleria</h1>
       <p>
-        Cargue un archivo de Excel, revise la informacion y guardela localmente antes de enviarla al backend.
+        Cargue un archivo de Excel o CSV, revise la informacion y guardela localmente antes de enviarla al backend.
       </p>
     </div>
 
     <div class="header-actions">
+      <button type="button" class="primary-btn" (click)="uploadFile()" [disabled]="!canUpload()">
+        {{ uploadInProgress ? 'Enviando...' : 'Enviar al backend' }}
+      </button>
       <button type="button" class="secondary-btn" (click)="saveDraft()">Guardar borrador</button>
       <button type="button" class="ghost-btn" (click)="clearDraft()">Limpiar borrador</button>
     </div>
@@ -22,6 +25,11 @@
     <article class="summary-card">
       <span class="summary-label">Archivo</span>
       <strong>{{ fileName || 'Sin archivo cargado' }}</strong>
+    </article>
+
+    <article class="summary-card">
+      <span class="summary-label">Tipo de archivo</span>
+      <strong>{{ fileTypeLabel || 'Sin detectar' }}</strong>
     </article>
 
     <article class="summary-card">
@@ -43,12 +51,12 @@
   <div class="upload-shell">
     <label class="upload-dropzone" for="archivoPersonal">
       <span class="upload-icon"></span>
-      <strong>Seleccione un archivo Excel</strong>
-      <p>Formatos permitidos: .xlsx y .xls</p>
-      <span class="upload-hint">El contenido se persiste localmente para validacion previa.</span>
+      <strong>Seleccione un archivo Excel o CSV</strong>
+      <p>Formatos permitidos: .xlsx, .xls y .csv</p>
+      <span class="upload-hint">El contenido se persiste localmente para validacion previa y se enviara por FormData al backend.</span>
     </label>
 
-    <input id="archivoPersonal" type="file" accept=".xlsx,.xls" (change)="onFileSelected($event)">
+    <input id="archivoPersonal" type="file" accept=".xlsx,.xls,.csv,text/csv" (change)="onFileSelected($event)">
   </div>
 
   <section class="preview-panel" *ngIf="rows.length; else emptyState">
@@ -79,7 +87,7 @@
   <ng-template #emptyState>
     <section class="empty-panel">
       <h2>Sin registros cargados</h2>
-      <p>Suba un archivo para generar el borrador local de personal y previsualizar su contenido.</p>
+      <p>Suba un archivo para generar el borrador local de personal, detectar su tipo y previsualizar su contenido.</p>
     </section>
   </ng-template>
 </section>

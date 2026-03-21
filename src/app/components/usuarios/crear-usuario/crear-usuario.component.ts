@@ -3,6 +3,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { UsuariosService } from '../../../services/usuarios.service';
+import { BackendConfigService } from '../../../services/backend-config.service';
 
 interface PaginaConfig {
   nombre: string;
@@ -34,15 +35,16 @@ export class CrearUsuarioComponent implements OnInit {
   batallones: any[] = [];
   roles: any[] = [];
   paginas: PaginaConfig[] = [];
+  paginasBackend: any[] = []; // Guardar las páginas originales del backend
 
   mostrarPermisos = false;
   preview: string | null = null;
   fotoSeleccionada: File | null = null;
-  servidorArchivos = 'http://localhost:9000/files';
 
   constructor(
     private fb: FormBuilder,
-    private usuariosService: UsuariosService
+    private usuariosService: UsuariosService,
+    private backendConfig: BackendConfigService
   ) {}
 
   ngOnInit() {
@@ -72,7 +74,10 @@ export class CrearUsuarioComponent implements OnInit {
       this.divisiones = data.divisiones;
       this.roles = data.roles;
 
-      const paginasBase = (data.paginas || []).map((pagina: any) => {
+      // Guardar las páginas originales del backend
+      this.paginasBackend = data.paginas || [];
+
+      const paginasBase = this.paginasBackend.map((pagina: any) => {
         const permisoUsuario = this.usuario?.permisos?.find((permiso: any) => permiso.pagina === pagina.nombre);
 
         return {
@@ -195,7 +200,13 @@ export class CrearUsuarioComponent implements OnInit {
     formData.append('brigada_id', this.form.value.brigada_id);
     formData.append('batallon_id', this.form.value.batallon_id);
     formData.append('rol_id', this.form.value.rol_id);
-    formData.append('permisos', JSON.stringify(this.paginas));
+
+    // Filtrar solo las páginas que existen en el backend, excluyendo las páginas especiales agregadas
+    const permisosValidos = this.paginas.filter(pagina =>
+      this.paginasBackend.some(paginaBackend => paginaBackend.nombre === pagina.nombre)
+    );
+
+    formData.append('permisos', JSON.stringify(permisosValidos));
 
     if (this.fotoSeleccionada) {
       formData.append('foto', this.fotoSeleccionada);
@@ -216,11 +227,7 @@ export class CrearUsuarioComponent implements OnInit {
   }
 
   obtenerFoto(ruta: string) {
-    if (!ruta) {
-      return 'assets/user.png';
-    }
-
-    return `${this.servidorArchivos}/${ruta.replace('uploads/', '')}`;
+    return this.backendConfig.buildFileUrl(ruta);
   }
 
   toggleAcceso(pagina: PaginaConfig) {
@@ -272,11 +279,24 @@ export class CrearUsuarioComponent implements OnInit {
 
   private asegurarPaginasEspeciales(paginas: any[]): PaginaConfig[] {
     const paginaPersonal = paginas.find((pagina) => pagina.ruta === '/personal/cargue');
+    const paginaCurso = paginas.find((pagina) => pagina.ruta === '/personal/cargue-curso');
 
     if (!paginaPersonal) {
       paginas.push({
         nombre: 'Cargue de personal',
         ruta: '/personal/cargue',
+        tiene_permiso: false,
+        ver: false,
+        crear: false,
+        editar: false,
+        eliminar: false
+      });
+    }
+
+    if (!paginaCurso) {
+      paginas.push({
+        nombre: 'Cargue de curso',
+        ruta: '/personal/cargue-curso',
         tiene_permiso: false,
         ver: false,
         crear: false,

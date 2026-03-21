@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
+import { BackendConfigService } from './backend-config.service';
 
 export interface PaginaPermiso {
   ruta: string;
@@ -17,17 +17,19 @@ export interface PaginaPermiso {
   providedIn: 'root'
 })
 export class AuthService {
-  private readonly apiUrl = `${environment.apiBaseUrl}/login`;
   private readonly sessionKeys = ['token', 'paginas', 'usuario', 'rol', 'roles', 'permisos'];
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private backendConfig: BackendConfigService
+  ) {}
 
   login(usuario: string, password: string): Observable<any> {
     const formData = new FormData();
     formData.append('usuario', usuario);
     formData.append('password', password);
 
-    return this.http.post<any>(this.apiUrl, formData).pipe(
+    return this.http.post<any>(this.backendConfig.buildAuthApiUrl('/login'), formData).pipe(
       tap((resp) => {
         const paginasNormalizadas = this.normalizarPaginas(resp?.paginas);
 

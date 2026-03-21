@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { CrearUsuarioComponent } from '../crear-usuario/crear-usuario.component';
 import { PermisoService } from '../../../services/permiso.service';
 import { UsuariosService } from '../../../services/usuarios.service';
+import { BackendConfigService } from '../../../services/backend-config.service';
 
 @Component({
   selector: 'app-usuarios',
@@ -18,7 +19,6 @@ export class UsuariosComponent implements OnInit {
   usuarioEditar: any = null;
   fotoModal: string | null = null;
   zoom = 1;
-  servidorArchivos = 'http://localhost:9000/files';
 
   terminoBusqueda = '';
   filtroRol = 'todos';
@@ -28,7 +28,8 @@ export class UsuariosComponent implements OnInit {
 
   constructor(
     private usuariosService: UsuariosService,
-    public permisoService: PermisoService
+    public permisoService: PermisoService,
+    private backendConfig: BackendConfigService
   ) {}
 
   ngOnInit() {
@@ -43,11 +44,7 @@ export class UsuariosComponent implements OnInit {
   }
 
   obtenerFoto(ruta: string) {
-    if (!ruta) {
-      return 'assets/user.png';
-    }
-
-    return `${this.servidorArchivos}/${ruta.replace('uploads/', '')}`;
+    return this.backendConfig.buildFileUrl(ruta);
   }
 
   abrirPermisos(usuario: any) {

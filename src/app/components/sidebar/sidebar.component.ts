@@ -14,6 +14,7 @@ interface MenuItem {
   label: string;
   icon: string;
   accent: string;
+  route?: string;
   expanded?: boolean;
   children?: SubMenu[];
 }
@@ -59,9 +60,7 @@ export class SidebarComponent implements OnInit {
         label: 'Inicio',
         icon: 'home',
         accent: 'sky',
-        children: [
-          { label: 'Dashboard', route: '/dashboard' }
-        ]
+        route: '/dashboard'
       },
       {
         label: 'Usuarios',
@@ -77,7 +76,9 @@ export class SidebarComponent implements OnInit {
         icon: 'users',
         accent: 'glow',
         children: [
-          { label: 'Cargue de personal', route: '/personal/cargue' }
+          { label: 'Cargue de personal', route: '/personal/cargue' },
+          { label: 'Cargue de curso', route: '/personal/cargue-curso' },
+          { label: 'Estadísticas de cursos', route: '/personal/estadisticas' }
         ]
       },
       {
@@ -155,6 +156,14 @@ export class SidebarComponent implements OnInit {
     return children.some((child) => this.permisoService.tienePermiso(child.route));
   }
 
+  tieneAccesoItem(item: MenuItem): boolean {
+    if (item.route) {
+      return this.permisoService.tienePermiso(item.route);
+    }
+
+    return this.tieneAccesoMenu(item.children);
+  }
+
   getVisibleChildren(children: SubMenu[] | undefined): SubMenu[] {
     if (!children) {
       return [];
@@ -173,6 +182,11 @@ export class SidebarComponent implements OnInit {
 
   private expandirMenuActivo() {
     for (const item of this.menu) {
+      if (!item.children?.length) {
+        item.expanded = false;
+        continue;
+      }
+
       item.expanded = this.getVisibleChildren(item.children).some((child) => this.isRouteActive(child.route));
     }
   }

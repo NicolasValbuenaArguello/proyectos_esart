@@ -39,6 +39,16 @@ export const routes: Routes = [
       loadComponent: () => import('./components/personal/cargue-personal/cargue-personal.component')
         .then((module) => module.CarguePersonalComponent)
     },
+    {
+      path:'personal/cargue-curso',
+      loadComponent: () => import('./components/personal/cargue-curso/cargue-curso.component')
+        .then((module) => module.CargueCursoComponent)
+    },
+    {
+      path:'personal/estadisticas',
+      loadComponent: () => import('./components/personal/estadisticas-cursos/estadisticas-cursos.component')
+        .then((module) => module.EstadisticasCursosComponent)
+    },
 
 
     // UNIDADES

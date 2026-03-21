@@ -14,6 +14,10 @@ export class PermisoService {
   }
 
   tienePermiso(ruta: string) {
+    if (ruta === '/dashboard') {
+      return true;
+    }
+
     if (this.esSuperUsuario()) {
       return true;
     }
@@ -60,7 +64,7 @@ export class PermisoService {
   private obtenerRutasRelacionadas(ruta: string): string[] {
     const relacionadas = [ruta];
 
-    if (ruta === '/personal/cargue') {
+    if (ruta === '/personal/cargue' || ruta === '/personal/cargue-curso') {
       relacionadas.push('/personal');
     }
 

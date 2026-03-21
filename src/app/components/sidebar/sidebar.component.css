@@ -153,7 +153,13 @@
   transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
 }
 
+a.menu-item {
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
 .menu-item:hover,
+.menu-item.active-route,
 .menu-item.expanded {
   transform: translateY(-1px);
   border-color: rgba(141, 216, 238, 0.24);

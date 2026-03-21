@@ -16,12 +16,14 @@
   <nav class="sidebar-nav" aria-label="Menu principal">
     <ul class="menu">
       <ng-container *ngFor="let item of menu">
-        <li class="menu-group" *ngIf="tieneAccesoMenu(item.children)">
-          <button
+        <li class="menu-group" *ngIf="tieneAccesoItem(item)">
+          <a
+            *ngIf="item.route; else menuConSubmenu"
             class="menu-item"
-            type="button"
-            (click)="toggle(item)"
-            [class.expanded]="item.expanded"
+            [routerLink]="item.route"
+            routerLinkActive="active-route"
+            [routerLinkActiveOptions]="{ exact: true }"
+            [class.expanded]="isRouteActive(item.route)"
             [attr.data-accent]="item.accent">
             <span class="icon-shell" [attr.data-icon]="item.icon">
               <span class="icon icon-home" *ngIf="item.icon === 'home'"></span>
@@ -35,24 +37,48 @@
 
             <span class="menu-copy" *ngIf="!layout.collapsed">
               <span class="label">{{ item.label }}</span>
-              <span class="menu-meta">{{ getVisibleChildren(item.children).length }} modulo{{ getVisibleChildren(item.children).length === 1 ? '' : 's' }}</span>
+              <span class="menu-meta">Panel principal</span>
             </span>
+          </a>
 
-            <span class="arrow" *ngIf="!layout.collapsed" [class.open]="item.expanded"></span>
-          </button>
+          <ng-template #menuConSubmenu>
+            <button
+              class="menu-item"
+              type="button"
+              (click)="toggle(item)"
+              [class.expanded]="item.expanded"
+              [attr.data-accent]="item.accent">
+              <span class="icon-shell" [attr.data-icon]="item.icon">
+                <span class="icon icon-home" *ngIf="item.icon === 'home'"></span>
+                <span class="icon icon-users" *ngIf="item.icon === 'users'"></span>
+                <span class="icon icon-shield" *ngIf="item.icon === 'shield'"></span>
+                <span class="icon icon-target" *ngIf="item.icon === 'target'"></span>
+                <span class="icon icon-calendar" *ngIf="item.icon === 'calendar'"></span>
+                <span class="icon icon-chart" *ngIf="item.icon === 'chart'"></span>
+                <span class="icon icon-gear" *ngIf="item.icon === 'gear'"></span>
+              </span>
 
-          <ul class="submenu" *ngIf="item.expanded && !layout.collapsed">
-            <li *ngFor="let child of getVisibleChildren(item.children)">
-              <a
-                [routerLink]="child.route"
-                routerLinkActive="active"
-                [routerLinkActiveOptions]="{ exact: true }"
-                [class.active-route]="isRouteActive(child.route)">
-                <span class="submenu-dot"></span>
-                <span>{{ child.label }}</span>
-              </a>
-            </li>
-          </ul>
+              <span class="menu-copy" *ngIf="!layout.collapsed">
+                <span class="label">{{ item.label }}</span>
+                <span class="menu-meta">{{ getVisibleChildren(item.children).length }} modulo{{ getVisibleChildren(item.children).length === 1 ? '' : 's' }}</span>
+              </span>
+
+              <span class="arrow" *ngIf="!layout.collapsed" [class.open]="item.expanded"></span>
+            </button>
+
+            <ul class="submenu" *ngIf="item.expanded && !layout.collapsed">
+              <li *ngFor="let child of getVisibleChildren(item.children)">
+                <a
+                  [routerLink]="child.route"
+                  routerLinkActive="active"
+                  [routerLinkActiveOptions]="{ exact: true }"
+                  [class.active-route]="isRouteActive(child.route)">
+                  <span class="submenu-dot"></span>
+                  <span>{{ child.label }}</span>
+                </a>
+              </li>
+            </ul>
+          </ng-template>
         </li>
       </ng-container>
     </ul>

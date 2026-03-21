@@ -1,0 +1,87 @@
+<section class="personal-upload-page">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Modulo de personal</span>
+      <h1>Cargue de personal por curso</h1>
+      <p>
+        Cargue un archivo de Excel o CSV, seleccione año y curso, revise la informacion y guardela localmente antes de enviarla al backend.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="primary-btn" (click)="uploadFile()" [disabled]="!canUpload()">
+        {{ uploadInProgress ? 'Enviando...' : 'Enviar al backend' }}
+      </button>
+      <button type="button" class="ghost-btn" (click)="clearDraft()">Limpiar datos</button>
+    </div>
+  </div>
+
+  <div class="status-banner" [class.success]="statusType === 'success'" [class.error]="statusType === 'error'">
+    {{ statusMessage }}
+  </div>
+
+  <div class="summary-grid">
+    <article class="summary-card">
+      <span class="summary-label">Archivo</span>
+      <strong>{{ fileName || 'Sin archivo cargado' }}</strong>
+    </article>
+
+    <article class="summary-card">
+      <span class="summary-label">Tipo de archivo</span>
+      <strong>{{ fileTypeLabel || 'Sin detectar' }}</strong>
+    </article>
+
+    <article class="summary-card">
+      <span class="summary-label">Registros</span>
+      <strong>{{ getTotalRegistros() }}</strong>
+    </article>
+
+    <article class="summary-card">
+      <span class="summary-label">Columnas</span>
+      <strong>{{ headers.length }}</strong>
+    </article>
+  </div>
+
+  <div class="upload-shell">
+    <label class="upload-dropzone" for="archivoPersonalCurso">
+      <span class="upload-icon"></span>
+      <strong>Seleccione un archivo Excel o CSV</strong>
+      <p>Formatos permitidos: .xlsx, .xls y .csv</p>
+      <span class="upload-hint">El contenido se persiste localmente para validacion previa y se enviara por FormData al backend.</span>
+    </label>
+
+    <input id="archivoPersonalCurso" type="file" accept=".xlsx,.xls,.csv,text/csv" (change)="onFileSelected($event)">
+  </div>
+
+  <section class="preview-panel" *ngIf="rows.length; else emptyState">
+    <div class="preview-head">
+      <div>
+        <h2>Vista previa del cargue</h2>
+        <p>Se muestran los primeros registros del archivo para validacion.</p>
+      </div>
+    </div>
+
+    <div class="table-shell">
+      <table>
+        <thead>
+          <tr>
+            <th *ngFor="let header of headers">{{ header }}</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let row of getPreviewRows()">
+            <td *ngFor="let header of headers">{{ row[header] }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <ng-template #emptyState>
+    <section class="empty-panel">
+      <h2>Sin registros cargados</h2>
+      <p>Suba un archivo para generar el borrador local de personal, detectar su tipo y previsualizar su contenido.</p>
+    </section>
+  </ng-template>
+</section>

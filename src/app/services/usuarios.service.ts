@@ -1,22 +1,23 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { BackendConfigService } from './backend-config.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UsuariosService {
-
-  private api = 'http://localhost:8001/api';
-
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private backendConfig: BackendConfigService
+  ) {}
 
   // ========================
   // GRADOS
   // ========================
 
   getGrados(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.api}/grados`);
+    return this.http.get<any[]>(this.backendConfig.buildUsuariosApiUrl('/grados'));
   }
 
   // ========================
@@ -24,7 +25,7 @@ export class UsuariosService {
   // ========================
 
   getDivisiones(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.api}/divisiones`);
+    return this.http.get<any[]>(this.backendConfig.buildUsuariosApiUrl('/divisiones'));
   }
 
   // ========================
@@ -32,7 +33,7 @@ export class UsuariosService {
   // ========================
 
   getBrigadas(division:number): Observable<any[]> {
-    return this.http.get<any[]>(`${this.api}/brigadas/${division}`);
+    return this.http.get<any[]>(this.backendConfig.buildUsuariosApiUrl(`/brigadas/${division}`));
   }
 
   // ========================
@@ -40,7 +41,7 @@ export class UsuariosService {
   // ========================
 
   getBatallones(brigada:number): Observable<any[]> {
-    return this.http.get<any[]>(`${this.api}/batallones/${brigada}`);
+    return this.http.get<any[]>(this.backendConfig.buildUsuariosApiUrl(`/batallones/${brigada}`));
   }
 
   // ========================
@@ -48,7 +49,7 @@ export class UsuariosService {
   // ========================
 
   getRoles(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.api}/roles`);
+    return this.http.get<any[]>(this.backendConfig.buildUsuariosApiUrl('/roles'));
   }
 
   // ========================
@@ -56,7 +57,7 @@ export class UsuariosService {
   // ========================
 
   getPaginas(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.api}/paginas`);
+    return this.http.get<any[]>(this.backendConfig.buildUsuariosApiUrl('/paginas'));
   }
 
   // ========================
@@ -64,7 +65,7 @@ export class UsuariosService {
   // ========================
 
   crearUsuario(data:FormData): Observable<any> {
-    return this.http.post(`${this.api}/usuarios`, data);
+    return this.http.post(this.backendConfig.buildUsuariosApiUrl('/usuarios'), data);
   }
 
   // ========================
@@ -72,23 +73,23 @@ export class UsuariosService {
   // ========================
 
   getUsuarios(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.api}/usuarios`);
+    return this.http.get<any[]>(this.backendConfig.buildUsuariosApiUrl('/usuarios'));
   }
   obtenerUsuarios(){
-    return this.http.get<any[]>(this.api + "/usuarios/permisos");
+    return this.http.get<any[]>(this.backendConfig.buildUsuariosApiUrl('/usuarios/permisos'));
   }
   // ========================
 // ACTUALIZAR USUARIO
 // ========================
 
 actualizarUsuario(id:number, data:FormData): Observable<any> {
-  return this.http.put(`${this.api}/usuarios/${id}`, data);
+  return this.http.put(this.backendConfig.buildUsuariosApiUrl(`/usuarios/${id}`), data);
 }
 // ========================
 // ELIMINAR USUARIO
 // ========================
 
 eliminarUsuario(id:number){
-  return this.http.delete(`${this.api}/usuarios/${id}`);
+  return this.http.delete(this.backendConfig.buildUsuariosApiUrl(`/usuarios/${id}`));
 }
 }
